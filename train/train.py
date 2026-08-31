@@ -65,48 +65,6 @@ print("\nOdds ratio:")
 print(round(odds_ratio, 2))
 
 
-
-# ==========================================================
-# 2. SUPERVIVENCIA SEGÚN EL PUERTO DE ABORDAJE
-# ==========================================================
-
-df["Puerto_Abordaje"] = df["Embarked"].map({
-    "S": "Southampton",
-    "C": "Cherbourg",
-    "Q": "Queenstown"
-})
-
-df["Puerto_Abordaje"] = df["Puerto_Abordaje"].fillna(
-    "No registrado"
-)
-
-grieta_puerto = df.groupby(
-    ["Puerto_Abordaje", "TC"]
-)["Survived"].agg(
-    Pasajeros="size",
-    Sobrevivientes="sum",
-    Tasa_Supervivencia="mean"
-).reset_index()
-
-grieta_puerto["Porcentaje_Supervivencia"] = (
-    grieta_puerto["Tasa_Supervivencia"] * 100
-).round(2)
-
-print("\nSupervivencia según el puerto de abordaje:")
-
-print(
-    grieta_puerto[
-        [
-            "Puerto_Abordaje",
-            "TC",
-            "Pasajeros",
-            "Sobrevivientes",
-            "Porcentaje_Supervivencia"
-        ]
-    ].to_string(index=False)
-)
-
-
 # ==========================================================
 # 3. SUPERVIVENCIA SEGÚN LA CLASE
 # ==========================================================
@@ -143,52 +101,6 @@ print(
     ].to_string(index=False)
 )
 
-
-# ==========================================================
-# 4. SUPERVIVENCIA SEGÚN LA POSICIÓN DE LA CABINA
-# ==========================================================
-
-# La primera letra de Cabin representa la cubierta
-# Ejemplo: C85 pertenece a la cubierta C
-df["Cubierta"] = (
-    df["Cabin"]
-    .str.extract(r"([A-Za-z])", expand=False)
-    .str.upper()
-)
-
-resultado_cubierta = (
-    df[df["Cubierta"].notna()]
-    .groupby("Cubierta")["Survived"]
-    .agg(
-        Pasajeros="size",
-        Sobrevivientes="sum",
-        Tasa_Supervivencia="mean"
-    )
-    .reset_index()
-)
-
-resultado_cubierta["No_Sobrevivientes"] = (
-    resultado_cubierta["Pasajeros"]
-    - resultado_cubierta["Sobrevivientes"]
-)
-
-resultado_cubierta["Porcentaje_Supervivencia"] = (
-    resultado_cubierta["Tasa_Supervivencia"] * 100
-).round(2)
-
-print("\nSupervivencia según la cubierta de la cabina:")
-
-print(
-    resultado_cubierta[
-        [
-            "Cubierta",
-            "Pasajeros",
-            "Sobrevivientes",
-            "No_Sobrevivientes",
-            "Porcentaje_Supervivencia"
-        ]
-    ].to_string(index=False)
-)
 
 # ==========================================================
 # 6. ANÁLISIS DEL POSIBLE CONFUSOR: CLASE
